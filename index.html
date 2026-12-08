@@ -1,0 +1,658 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f6b5c">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hager English">
+<title>English with Hager</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="An English practice app with leveled lessons from A1 to C1, opened with a password. Each lesson has listening links, a reading passage and tasks; tap any word to save it and review saved words as flashcards. Progress is kept on the device.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a study notebook — one column, lesson steps stacked; saved words marked like a highlighter pen */
+:root {
+  --bg: #f3f5f2;
+  --surface: #ffffff;
+  --ink: #17302c;
+  --muted: #5d6f6a;
+  --line: #d8e0dc;
+  --accent: #0f6b5c;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcefe9;
+  --mark: #fde98a;
+  --mark-ink: #2a2405;
+  --done: #2f8a4c;
+  --lock: #9aa8a3;
+  --font-ui: "IBM Plex Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1716; --surface: #172220; --ink: #e4eeea; --muted: #9db0aa; --line: #2a3a37;
+    --accent: #4fc2a9; --accent-ink: #062520; --accent-soft: #1d3631; --mark: #6b5a12; --mark-ink: #fff6cc;
+    --done: #5cc27c; --lock: #5f706b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1716; --surface: #172220; --ink: #e4eeea; --muted: #9db0aa; --line: #2a3a37;
+  --accent: #4fc2a9; --accent-ink: #062520; --accent-soft: #1d3631; --mark: #6b5a12; --mark-ink: #fff6cc;
+  --done: #5cc27c; --lock: #5f706b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 96px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px;
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.brand { display: flex; flex-direction: column; line-height: 1.2; }
+.brand b { font-size: 18px; }
+.brand small { color: var(--muted); font-size: 13px; }
+nav.tabs { display: flex; gap: 6px; }
+nav.tabs a {
+  text-decoration: none; color: var(--ink); padding: 6px 14px; border-radius: 999px; font-weight: 500; font-size: 15px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+nav.tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 24px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
+.muted { color: var(--muted); }
+.lv { font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; direction: ltr; unicode-bidi: isolate; }
+button, .btn {
+  font: inherit; cursor: pointer; border-radius: 10px; padding: 9px 16px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+}
+button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+button:focus-visible, a:focus-visible, .w:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+.notice { font-size: 14px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; }
+
+/* home */
+.hero { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.stats { display: flex; gap: 24px; flex-wrap: wrap; }
+.stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.stat span { font-size: 13px; color: var(--muted); }
+.bar { height: 8px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.levels { display: flex; flex-direction: column; gap: 10px; }
+details.level { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+details.level > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
+details.level > summary::-webkit-details-marker { display: none; }
+.lvbadge { font-family: var(--font-mono); font-size: 14px; background: var(--accent-soft); color: var(--ink); padding: 4px 10px; border-radius: 8px; direction: ltr; }
+.lvmeta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lessons { list-style: none; margin: 0; padding: 0 8px 10px; display: flex; flex-direction: column; }
+.lessons li a, .lessons li .lk { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 8px; border-radius: 10px; text-decoration: none; color: var(--ink); }
+.lessons li a:hover { background: var(--accent-soft); }
+.lessons li .lk { color: var(--lock); }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.dot.done { background: var(--done); border-color: var(--done); color: #fff; }
+.dot.part { border-color: var(--accent); }
+.dot.next { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.en { direction: ltr; unicode-bidi: isolate; text-align: left; }
+.unlock { margin: 0 16px 14px; }
+
+/* lesson */
+.crumbs { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.crumbs a { color: var(--accent); }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; }
+.step { font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.step.on { background: var(--done); border-color: var(--done); color: #fff; }
+section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.vids { display: flex; gap: 10px; flex-wrap: wrap; }
+.reading { font-family: var(--font-read); font-size: 19px; line-height: 1.75; direction: ltr; text-align: left; max-width: 65ch; }
+.reading p { margin: 0 0 .7em; }
+.speaking { font-family: var(--font-read); font-size: 18px; line-height: 1.7; direction: ltr; text-align: left; }
+.speaking p { margin: 0 0 .45em; }
+.w { cursor: pointer; border-radius: 4px; padding: 0 1px; }
+.w:hover { background: var(--accent-soft); }
+.w.saved { background: var(--mark); color: var(--mark-ink); }
+.src { font-size: 13px; }
+.src a { color: var(--accent); word-break: break-all; }
+.checkrow { display: flex; justify-content: flex-start; }
+button.check.on { background: var(--done); border-color: var(--done); color: #fff; }
+.hint { font-size: 14px; color: var(--muted); }
+.heard { display: flex; flex-direction: column; gap: 8px; background: var(--bg); border-radius: 12px; padding: 12px; }
+.heard input { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); flex: 1 1 180px; min-width: 0; }
+.heard button.small { padding: 4px 10px; }
+.navrow { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* sheet */
+.sheet {
+  position: fixed; inset: auto 0 0 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 30px rgba(0,0,0,.18); border-radius: 18px 18px 0 0;
+  padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet .in { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; max-height: 70vh; overflow-y: auto; }
+.sheet .word { font-family: var(--font-read); font-size: 28px; font-weight: 600; direction: ltr; }
+.ctx { font-family: var(--font-read); font-size: 17px; direction: ltr; text-align: left; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.ctx b { background: var(--mark); color: var(--mark-ink); padding: 0 2px; border-radius: 3px; }
+.ai { display: flex; flex-direction: column; gap: 6px; }
+.ai .ar { font-size: 17px; }
+.ai .ex { font-family: var(--font-read); font-size: 17px; direction: ltr; text-align: left; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* words */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.toolbar input { font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); flex: 1 1 200px; min-width: 0; }
+.wlist { display: flex; flex-direction: column; gap: 10px; }
+.wi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.wi .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.wi .ww { font-family: var(--font-read); font-size: 22px; font-weight: 600; direction: ltr; }
+.empty { text-align: center; padding: 30px 16px; background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.flash { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.flash .big { font-family: var(--font-read); font-size: 40px; font-weight: 600; direction: ltr; }
+.small { font-size: 13px; }
+@media (prefers-reduced-motion: no-preference) { .sheet { animation: up .18s ease-out; } @keyframes up { from { transform: translateY(20px); opacity: .6; } } }
+</style>
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; } [hidden] { display: none !important; } img { max-width: 100%; }
+#pin { font: inherit; font-size: 20px; letter-spacing: .1em; text-align: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 13ch; }
+</style>
+</head><body>
+
+<div class="wrap" dir="rtl">
+  <header class="top">
+    <div class="brand"><b>English with Hager</b><small>واجبات الكورس اليومية</small></div>
+    <nav class="tabs">
+      <a href="#home" id="tab-home">الدروس</a>
+      <a href="#words" id="tab-words">كلماتي <span id="wcount"></span></a>
+    </nav>
+  </header>
+  <main id="view" class="wrap"><p class="muted">بيحمّل الدروس…</p></main>
+</div>
+<div class="sheet" id="sheet" hidden dir="rtl"><div class="in" id="sheetIn"></div></div>
+
+<script>
+(() => {
+  "use strict";
+  // ---------- helpers ----------
+  const $ = (s) => document.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
+    return el;
+  }
+  const gt = (t) => "https://translate.google.com/?sl=en&tl=ar&op=translate&text=" + encodeURIComponent(t);
+  const isStandalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const safeUrl = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : null);
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const norm = (w) => w.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim().replace(/^'+|'+$/g, "");
+
+  // ---------- state ----------
+  let DATA = null, LESSONS = [];
+  let progress = lsGet("ewh.progress", { steps: {}, unlockFrom: 0 });
+  let words = lsGet("ewh.words", {});
+  let mode = "local";
+  let progRef = null, wordsCol = null;
+
+  // ---------- storage ----------
+  const writeQueue = new Map(); let writing = false;
+  function enqueue(key, fn) { writeQueue.set(key, fn); pump(); }
+  async function pump() {
+    if (writing) return; writing = true;
+    while (writeQueue.size) {
+      const [k, fn] = writeQueue.entries().next().value; writeQueue.delete(k);
+      try { await fn(); } catch (e) { console.warn("save failed", e); }
+    }
+    writing = false;
+  }
+  function saveProgress() {
+    lsSet("ewh.progress", progress);
+    if (progRef) { const snap = JSON.parse(JSON.stringify(progress)); enqueue("progress", () => progRef.set(snap)); }
+  }
+  function saveWord(key) {
+    lsSet("ewh.words", words);
+    if (wordsCol) {
+      const w = words[key];
+      enqueue("w:" + key, () => w ? wordsCol.doc(docId(key)).set(JSON.parse(JSON.stringify(w))) : wordsCol.doc(docId(key)).delete());
+    }
+  }
+  const docId = (key) => "w_" + Array.from(new TextEncoder().encode(key)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 120);
+
+  async function connectCloud() {
+    if (!window.claude || !window.claude.use) return;
+    try {
+      const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+      if (!db || !user) return;
+      const uid = await user.id();
+      if (!uid) return;
+      const base = "data/users/" + uid;
+      progRef = db.collection(base).doc("progress");
+      wordsCol = db.collection(base + "/vocab/items");
+      let first = true;
+      const timer = setTimeout(() => { if (first) showSyncNote("مش قادر أوصل للحفظ السحابي دلوقتي. تقدمك محفوظ على الجهاز ده."); }, 10000);
+      progRef.onSnapshot((snap) => {
+        if (snap.metadata.hasPendingWrites) return;
+        if (first) {
+          first = false; clearTimeout(timer); mode = "cloud";
+          if (!snap.exists && Object.keys(progress.steps).length) { saveProgress(); return; }
+        }
+        if (snap.exists) { const d = snap.data(); progress = { steps: { ...(d.steps || {}) }, unlockFrom: d.unlockFrom || 0 }; lsSet("ewh.progress", progress); render(); }
+      }, (e) => { clearTimeout(timer); console.warn(e); });
+      let firstW = true;
+      wordsCol.onSnapshot((qs) => {
+        if (qs.metadata.hasPendingWrites) return;
+        const next = {};
+        qs.docs.forEach((d) => { const v = d.data(); if (v && v.key) next[v.key] = { ...v }; });
+        if (firstW) {
+          firstW = false;
+          const localOnly = Object.keys(words).filter((k) => !next[k]);
+          localOnly.forEach((k) => { next[k] = words[k]; });
+          words = next; localOnly.forEach(saveWord);
+        } else words = next;
+        lsSet("ewh.words", words); render(true);
+      }, (e) => console.warn(e));
+    } catch (e) { console.warn(e); }
+  }
+  function showSyncNote(t) { const n = $("#syncnote"); if (n) n.textContent = t; }
+
+  // ---------- course logic ----------
+  const stepKeys = ["l", "r", "s"];
+  const stepNames = { l: "استماع", r: "قراءة", s: "تحدث" };
+  const st = (gi) => progress.steps[gi] || {};
+  const isDone = (gi) => stepKeys.every((k) => st(gi)[k]);
+  const isPart = (gi) => stepKeys.some((k) => st(gi)[k]);
+  const isOpen = (gi) => gi === 0 || gi <= (progress.unlockFrom || 0) || isDone(gi) || isPart(gi) || isDone(gi - 1);
+  const nextLesson = () => { for (let i = 0; i < LESSONS.length; i++) if (isOpen(i) && !isDone(i)) return i; return null; };
+  const doneCount = () => LESSONS.filter((_, i) => isDone(i)).length;
+
+  // ---------- text rendering (tappable words) ----------
+  function sentencesOf(par) { return par.match(/[^.!?]+[.!?]+["”’)\]]*\s*|[^.!?]+$/g) || [par]; }
+  function wordify(container, text, lesson) {
+    text.split(/\n+/).forEach((par) => {
+      if (!par.trim()) return;
+      const p = h("p");
+      sentencesOf(par).forEach((sent) => {
+        sent.split(/([A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z])/).forEach((part, i) => {
+          if (i % 2 === 0) { if (part) p.append(part); return; }
+          const key = norm(part);
+          const span = h("span", { class: "w" + (words[key] ? " saved" : ""), tabindex: "0", role: "button", "data-k": key });
+          span.textContent = part;
+          const open = () => openWord(part, sent.trim(), lesson);
+          span.addEventListener("click", open);
+          span.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+          p.append(span);
+        });
+      });
+      container.append(p);
+    });
+  }
+  function refreshMarks() { document.querySelectorAll(".w").forEach((s) => s.classList.toggle("saved", !!words[s.dataset.k])); }
+
+  // ---------- speech & AI ----------
+  let ttsNS, ttsChecked = false, ttsDenied = false;
+  async function say(text) {
+    if (ttsDenied) return;
+    if (!ttsChecked) { ttsChecked = true; try { ttsNS = window.claude?.use ? await claude.use("tts") : null; } catch { ttsNS = null; } }
+    if (ttsNS) {
+      try { await ttsNS.speak(text, { language: "en", rate: 0.85 }); } catch (e) { if (e && e.code === "not_granted") ttsDenied = true; }
+      return;
+    }
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+  }
+  let aiOff = true;
+  async function explain(key) {
+    const w = words[key]; if (!w || aiOff) return;
+    let sample = null;
+    try { sample = window.claude?.use ? await claude.use("sample") : null; } catch {}
+    if (!sample) { aiOff = true; return; }
+    const heard = w.source === "video";
+    const L = w.lesson != null ? LESSONS[w.lesson] : null;
+    const ctxLine = heard
+      ? `The learner HEARD this word in a YouTube video for the lesson "${L ? L.title : ""}" and typed it from memory, so the spelling may be wrong.
+Typed: "${w.word}"
+Lesson topic hint: "${L ? (L.title + ". " + (L.reading || "").slice(0, 400)) : ""}"`
+      : `Word: "${w.word}"
+It appeared in this sentence: "${w.sentence}"`;
+    const prompt = `You help an Arabic-speaking (Egyptian) adult learner at CEFR A2 level learn English vocabulary.
+${ctxLine}
+Return ONLY a JSON object with these keys:
+"word": ${heard ? "the correctly spelled English word or short phrase the learner most likely heard (same as typed if it is already correct)" : "the word exactly as given"},
+"meaning_ar": the meaning of the word${heard ? "" : " as used in that sentence"}, in simple Egyptian-friendly Arabic (a few words),
+"pos": part of speech in English (noun, verb, adjective, ...),
+"example": one NEW short, simple English sentence (A2 level, max 12 words) using the word, ideally about work or daily life,
+"example_ar": the Arabic translation of that new sentence.`;
+    try {
+      const r = await sample.json(prompt, { modelTier: "quick" });
+      if (!words[key] || !r) return;
+      let k = key;
+      const fixed = heard && typeof r.word === "string" ? r.word.trim() : "";
+      if (fixed && /^[A-Za-z][A-Za-z' -]{0,40}$/.test(fixed) && norm(fixed) !== key) {
+        k = norm(fixed);
+        words[k] = { ...(words[k] || words[key]), key: k, word: fixed, heard: words[key].word };
+        delete words[key]; saveWord(key);
+      }
+      words[k] = { ...words[k], meaning: String(r.meaning_ar || ""), pos: String(r.pos || ""), example: String(r.example || ""), exampleAr: String(r.example_ar || "") };
+      saveWord(k); refreshMarks();
+      if (sheetKey === key || sheetKey === k) openWord(words[k].word, words[k].sentence, null, true);
+      render(true);
+    } catch (e) {
+      if (e && e.code === "not_granted") aiOff = true;
+      const n = $("#aistate"); if (n) n.textContent = e && e.code === "rate_limited" ? "Claude مشغول شوية، جرّب كمان دقيقة." : "مقدرتش أجيب الشرح دلوقتي.";
+    }
+  }
+
+  // ---------- word sheet ----------
+  let sheetKey = null;
+  function closeSheet() { $("#sheet").hidden = true; sheetKey = null; }
+  function openWord(raw, sentence, lesson, keepOpen) {
+    const key = norm(raw); sheetKey = key;
+    const saved = words[key];
+    const box = $("#sheetIn"); box.textContent = "";
+    const wordEl = h("div", { class: "word" }, saved ? saved.word : raw);
+    const s = (saved && saved.sentence) || sentence || "";
+    const ctx = s ? h("div", { class: "ctx" }) : h("div", { class: "muted small" }, "🎧 سمعتها في فيديو" + (saved && saved.lessonTitle ? " درس " : ""), saved && saved.lessonTitle ? h("span", { class: "en" }, saved.lessonTitle) : null, saved && saved.heard ? " · إنت كتبتها: " : null, saved && saved.heard ? h("span", { class: "en" }, saved.heard) : null);
+    if (s) s.split(new RegExp("(\\b" + raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b)", "i")).forEach((part, i) => ctx.append(i % 2 ? h("b", null, part) : part));
+    const ai = h("div", { class: "ai" });
+    if (saved && saved.meaning) {
+      ai.append(h("div", { class: "ar" }, "المعنى: ", h("b", null, saved.meaning), saved.pos ? h("span", { class: "muted small en" }, "  (" + saved.pos + ")") : null));
+      if (saved.example) ai.append(h("div", { class: "ex" }, saved.example), h("div", { class: "muted" }, saved.exampleAr || ""));
+    } else if (saved && !aiOff) ai.append(h("div", { class: "muted", id: "aistate" }, "Claude بيكتب المعنى وجملة جديدة…"));
+    const actions = h("div", { class: "row" },
+      saved
+        ? h("button", { onclick: () => { delete words[key]; saveWord(key); refreshMarks(); render(true); closeSheet(); } }, "شيلها من كلماتي")
+        : h("button", { class: "primary", onclick: () => {
+            const L = lesson != null ? LESSONS[lesson] : null;
+            words[key] = { key, word: raw, sentence: s, lesson: L ? L.gi : null, lessonTitle: L ? L.title : "", level: L ? L.level : "", added: Date.now(), box: 0 };
+            saveWord(key); refreshMarks(); render(true); openWord(raw, s, lesson); explain(key);
+          } }, "⭐ احفظ في كلماتي"),
+      h("button", { onclick: () => say(saved ? saved.word : raw) }, "🔊 انطقها"),
+      h("a", { class: "btn", href: gt(saved ? saved.word : raw), target: "_blank", rel: "noopener" }, "🌐 ترجم الكلمة"),
+      s ? h("a", { class: "btn", href: gt(s), target: "_blank", rel: "noopener" }, "🌐 ترجم الجملة") : null,
+      h("button", { onclick: closeSheet }, "قفل"));
+    box.append(wordEl, ctx, ai, actions);
+    $("#sheet").hidden = false;
+  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+  // ---------- views ----------
+  function setTab(name) {
+    $("#tab-home").toggleAttribute("aria-current", name === "home"); if (name === "home") $("#tab-home").setAttribute("aria-current", "page");
+    $("#tab-words").toggleAttribute("aria-current", name === "words"); if (name === "words") $("#tab-words").setAttribute("aria-current", "page");
+    const n = Object.keys(words).length; $("#wcount").textContent = n ? "(" + n + ")" : "";
+  }
+
+  function viewHome() {
+    setTab("home");
+    const v = $("#view"); v.textContent = "";
+    const nx = nextLesson(); const dc = doneCount();
+    const hero = h("div", { class: "hero" },
+      h("div", { class: "stats" },
+        h("div", { class: "stat" }, h("b", null, dc + " / " + LESSONS.length), h("span", null, "درس خلصته")),
+        h("div", { class: "stat" }, h("b", null, String(Object.keys(words).length)), h("span", null, "كلمة جديدة")),
+        h("div", { class: "stat" }, h("b", { class: "lv" }, nx != null ? LESSONS[nx].level : "✓"), h("span", null, "الليفل الحالي"))),
+      h("div", { class: "bar" }, h("i", { style: "width:" + (100 * dc / LESSONS.length).toFixed(1) + "%" })),
+      nx != null
+        ? h("div", { class: "row" }, h("a", { class: "btn primary", href: "#lesson-" + nx }, "كمّل: ", h("span", { class: "en" }, LESSONS[nx].title)), h("span", { class: "muted small" }, "الدرس " + (nx + 1)))
+        : h("b", null, "خلصت الكورس كله! 🎉"),
+      h("div", { class: "muted small", id: "syncnote" }, "تقدمك وكلماتك محفوظين على الجهاز ده."));
+    v.append(hero, isStandalone ? "" : installRow);
+    const list = h("div", { class: "levels" });
+    DATA.forEach((lv) => {
+      const idx = LESSONS.filter((L) => L.level === lv.name).map((L) => L.gi);
+      const d = idx.filter(isDone).length;
+      const det = h("details", { class: "level" });
+      if (nx != null && idx.includes(nx)) det.open = true;
+      det.append(h("summary", null, h("span", { class: "lvbadge" }, lv.name),
+        h("div", { class: "lvmeta" }, h("b", null, lv.topics.length + " درس"), h("div", { class: "bar" }, h("i", { style: "width:" + (100 * d / idx.length).toFixed(1) + "%" }))),
+        h("span", { class: "muted small", style: "font-variant-numeric: tabular-nums" }, d + "/" + idx.length)));
+      const ul = h("ul", { class: "lessons" });
+      idx.forEach((gi) => {
+        const L = LESSONS[gi]; const open = isOpen(gi);
+        const dot = h("span", { class: "dot" + (isDone(gi) ? " done" : gi === nx ? " next" : isPart(gi) ? " part" : "") }, isDone(gi) ? "✓" : open ? "" : "🔒");
+        const inner = [dot, h("span", { class: "en" }, L.title), h("span", { class: "muted small" }, String(gi + 1))];
+        ul.append(h("li", null, open ? h("a", { href: "#lesson-" + gi }, ...inner) : h("div", { class: "lk", "aria-disabled": "true" }, ...inner)));
+      });
+      det.append(ul);
+      if (!isOpen(idx[0])) det.append(h("div", { class: "unlock" }, h("button", { onclick: () => { progress.unlockFrom = Math.max(progress.unlockFrom || 0, idx[0]); saveProgress(); render(); } }, "مستوايا أعلى من كده، افتح الليفل ده")));
+      list.append(det);
+    });
+    v.append(list);
+  }
+
+  function viewLesson(gi) {
+    setTab("home");
+    const L = LESSONS[gi]; const v = $("#view"); v.textContent = "";
+    if (!L) { location.hash = "#home"; return; }
+    if (!isOpen(gi)) {
+      v.append(h("div", { class: "empty" }, h("b", null, "الدرس ده لسه مقفول"), h("span", { class: "muted" }, "خلّص الدرس اللي قبله الأول، أو افتح الليفل من صفحة الدروس."), h("a", { class: "btn primary", href: "#home" }, "رجوع للدروس")));
+      return;
+    }
+    const s = st(gi);
+    const toggle = (k) => { progress.steps[gi] = { ...st(gi), [k]: st(gi)[k] ? 0 : 1 }; saveProgress(); viewLesson(gi); };
+    const checkBtn = (k, label) => h("div", { class: "checkrow" }, h("button", { class: "check" + (s[k] ? " on" : ""), "aria-pressed": s[k] ? "true" : "false", onclick: () => toggle(k) }, s[k] ? "✓ " + label : label));
+
+    v.append(
+      h("div", { class: "crumbs" }, h("a", { href: "#home" }, "الدروس"), h("span", { class: "muted" }, "›"), h("span", { class: "lv" }, L.level), h("span", { class: "muted" }, "· الدرس " + (gi + 1) + " من " + LESSONS.length)),
+      h("h1", { class: "en" }, L.title),
+      h("div", { class: "steps" }, stepKeys.map((k) => h("span", { class: "step" + (s[k] ? " on" : "") }, (s[k] ? "✓ " : "") + stepNames[k]))));
+
+    // listening
+    const vids = h("div", { class: "vids" });
+    L.listening.forEach((u, i) => {
+      const url = safeUrl(u); if (!url) return;
+      const yt = /youtu\.?be/.test(url);
+      vids.append(h("a", { class: "btn" + (i === 0 ? " primary" : ""), href: url, target: "_blank", rel: "noopener" }, (yt ? "▶ " : "🔗 ") + (i === 0 ? "الفيديو الأساسي" : "فيديو بديل")));
+    });
+    v.append(h("section", { class: "card" },
+      h("div", { class: "card-h" }, h("h2", null, "1 · Listening"), h("span", { class: "hint" }, "الفيديو هيفتح في يوتيوب")),
+      L.listening.length ? vids : h("p", { class: "muted" }, "مفيش فيديو في الدرس ده."),
+      h("p", { class: "hint" }, "اسمعه مرة من غير ترجمة، وبعدين مرة بالترجمة الإنجليزي."),
+      heardBox(gi),
+      checkBtn("l", "خلصت الاستماع")));
+
+    // reading
+    const rd = h("div", { class: "reading" });
+    if (L.reading) wordify(rd, L.reading, gi); else rd.append(h("p", { class: "muted", dir: "rtl" }, "القراية في الدرس ده على اللينك اللي تحت."));
+    const rsrc = (L.readingSource || []).map(safeUrl).filter(Boolean);
+    v.append(h("section", { class: "card" },
+      h("div", { class: "card-h" }, h("h2", null, "2 · Reading"), h("span", { class: "hint" }, "دوس على أي كلمة جديدة عليك")),
+      rd,
+      rsrc.length ? h("div", { class: "src" }, "التمرين التفاعلي: ", ...rsrc.map((u, i) => h("span", null, i ? " · " : "", h("a", { href: u, target: "_blank", rel: "noopener" }, "افتح التمرين " + (rsrc.length > 1 ? i + 1 : ""))))) : null,
+      checkBtn("r", "خلصت القراية")));
+
+    // speaking
+    const sp = h("div", { class: "speaking" });
+    if (L.speaking) wordify(sp, L.speaking, gi); else sp.append(h("p", { class: "muted", dir: "rtl" }, "أسئلة التحدث في الدرس ده على اللينك اللي تحت."));
+    const ssrc = (L.speakingSource || []).map(safeUrl).filter(Boolean);
+    v.append(h("section", { class: "card" },
+      h("div", { class: "card-h" }, h("h2", null, "3 · Speaking"), h("span", { class: "hint" }, "جاوب بصوت عالي وسجّل لنفسك")),
+      sp,
+      ssrc.length ? h("div", { class: "src" }, "أسئلة أكتر: ", ...ssrc.map((u, i) => h("span", null, i ? " · " : "", h("a", { href: u, target: "_blank", rel: "noopener" }, "افتح المصدر")))) : null,
+      checkBtn("s", "خلصت التحدث")));
+
+    const nextOpen = gi + 1 < LESSONS.length && isOpen(gi + 1);
+    v.append(h("div", { class: "navrow" },
+      gi > 0 ? h("a", { class: "btn", href: "#lesson-" + (gi - 1) }, "→ الدرس اللي فات") : h("span"),
+      gi + 1 < LESSONS.length
+        ? (nextOpen ? h("a", { class: "btn primary", href: "#lesson-" + (gi + 1) }, "الدرس الجاي ←") : h("button", { disabled: true }, "خلّص الـ 3 خطوات عشان الدرس الجاي يتفتح"))
+        : h("b", null, "آخر درس 🎉")));
+  }
+
+  function heardBox(gi) {
+    const L = LESSONS[gi];
+    const input = h("input", { id: "heard-" + gi, type: "text", dir: "ltr", autocomplete: "off", autocapitalize: "none", spellcheck: "false", placeholder: "e.g. elbow", "aria-label": "كلمة سمعتها في الفيديو" });
+    const msg = h("div", { class: "muted small", "aria-live": "polite" });
+    const chips = h("div", { class: "row" });
+    const drawChips = () => {
+      chips.textContent = "";
+      Object.values(words).filter((w) => w.source === "video" && w.lesson === gi).sort((a, b) => a.added - b.added)
+        .forEach((w) => chips.append(h("button", { class: "small", onclick: () => openWord(w.word, w.sentence, gi) }, h("span", { class: "en" }, w.word), w.meaning ? " · " + w.meaning : "")));
+    };
+    const form = h("form", { class: "row", onsubmit: (e) => {
+      e.preventDefault();
+      const raw = input.value.replace(/\s+/g, " ").trim();
+      if (!raw) return;
+      if (!/^[A-Za-z][A-Za-z'’ -]{0,40}$/.test(raw)) { msg.textContent = "اكتب الكلمة بالحروف الإنجليزي بس (كلمة أو جملة قصيرة)."; return; }
+      const key = norm(raw);
+      if (words[key]) { msg.textContent = "الكلمة دي محفوظة عندك قبل كده."; openWord(words[key].word, words[key].sentence, gi); return; }
+      words[key] = { key, word: raw, sentence: "", source: "video", lesson: gi, lessonTitle: L.title, level: L.level, added: Date.now(), box: 0 };
+      saveWord(key); input.value = ""; msg.textContent = "اتحفظت ✓"; drawChips(); setTab("home");
+      explain(key).then(() => { drawChips(); msg.textContent = aiOff ? "اتحفظت ✓" : ""; });
+    } }, input, h("button", { class: "primary", type: "submit" }, "⭐ احفظ"));
+    drawChips();
+    return h("div", { class: "heard" }, h("label", { for: "heard-" + gi }, h("b", null, "🎧 كلمة جديدة سمعتها؟"), h("span", { class: "hint" }, " وقّف الفيديو واكتبها هنا، وتقدر تترجمها بجوجل.")), form, msg, chips);
+  }
+
+  let wordFilter = ""; let reviewQ = null, reviewShow = false;
+  function viewWords() {
+    setTab("words");
+    const v = $("#view"); v.textContent = "";
+    const all = Object.values(words).sort((a, b) => (b.added || 0) - (a.added || 0));
+    v.append(h("h1", null, "كلماتي"));
+    if (!all.length) {
+      v.append(h("div", { class: "empty" }, h("b", null, "لسه مفيش كلمات محفوظة"),
+        h("span", { class: "muted" }, "وإنت بتقرا أي درس، دوس على الكلمة الجديدة عليك واختار «احفظ في كلماتي»، وهتلاقيها هنا بالجملة اللي جت فيها ومعناها."),
+        h("a", { class: "btn primary", href: nextLesson() != null ? "#lesson-" + nextLesson() : "#home" }, "روح للدرس")));
+      return;
+    }
+    if (reviewQ) return viewReview(v);
+    const q = h("input", { id: "wsearch", type: "search", placeholder: "دوّر على كلمة…", value: wordFilter, dir: "auto" });
+    q.addEventListener("input", () => { wordFilter = q.value; drawList(); });
+    v.append(h("div", { class: "toolbar" }, q, h("button", { class: "primary", onclick: () => {
+      reviewQ = all.slice().sort((a, b) => (a.box || 0) - (b.box || 0) || (a.added || 0) - (b.added || 0)).slice(0, 15).map((w) => w.key);
+      reviewShow = false; viewWords();
+    } }, "🔁 راجع كلماتك")));
+    const list = h("div", { class: "wlist" }); v.append(list);
+    function drawList() {
+      list.textContent = "";
+      const f = norm(wordFilter.trim());
+      all.filter((w) => !f || w.key.includes(f) || (w.meaning || "").includes(wordFilter.trim())).forEach((w) => {
+        list.append(h("div", { class: "wi" },
+          h("div", { class: "top" }, h("span", { class: "ww" }, w.word), h("span", { class: "muted small" }, w.meaning || "")),
+          w.sentence ? h("div", { class: "ctx" }, w.sentence) : h("div", { class: "muted small" }, "🎧 من فيديو" + (w.heard ? " · كتبتها: " : ""), w.heard ? h("span", { class: "en" }, w.heard) : null),
+          w.example ? h("div", { class: "en small" }, "✍️ " + w.example) : null,
+          h("div", { class: "row small muted" }, w.level ? h("span", { class: "lv" }, w.level) : null, h("span", { class: "en" }, w.lessonTitle || ""),
+            h("button", { onclick: () => say(w.word) }, "🔊"), h("a", { class: "btn", href: gt(w.word), target: "_blank", rel: "noopener", "aria-label": "ترجمة جوجل" }, "🌐"), h("button", { onclick: () => openWord(w.word, w.sentence, null) }, "تفاصيل"))));
+      });
+    }
+    drawList();
+  }
+  function viewReview(v) {
+    reviewQ = reviewQ.filter((k) => words[k]);
+    if (!reviewQ.length) { reviewQ = null; v.append(h("div", { class: "empty" }, h("b", null, "خلصت المراجعة 👏"), h("button", { class: "primary", onclick: () => viewWords() }, "رجوع لكلماتي"))); return; }
+    const w = words[reviewQ[0]];
+    const card = h("div", { class: "flash" }, h("span", { class: "muted small" }, "باقي " + reviewQ.length), h("div", { class: "big" }, w.word), h("button", { onclick: () => say(w.word) }, "🔊 انطقها"));
+    if (!reviewShow) card.append(h("button", { class: "primary", onclick: () => { reviewShow = true; viewWords(); } }, "افتكرت؟ اعرض المعنى"));
+    else {
+      card.append(w.meaning ? h("b", null, w.meaning) : null, w.sentence ? h("div", { class: "ctx" }, w.sentence) : null, w.example ? h("div", { class: "en" }, w.example) : null,
+        h("div", { class: "row" },
+          h("button", { class: "primary", onclick: () => grade(true) }, "✓ عرفتها"),
+          h("button", { onclick: () => grade(false) }, "لسه")));
+    }
+    function grade(ok) {
+      const k = reviewQ.shift(); words[k] = { ...words[k], box: ok ? (words[k].box || 0) + 1 : 0, reviewed: Date.now() };
+      if (!ok) reviewQ.push(k);
+      saveWord(k); reviewShow = false; viewWords();
+    }
+    v.append(card, h("button", { onclick: () => { reviewQ = null; viewWords(); } }, "وقّف المراجعة"));
+  }
+
+  // ---------- install ----------
+  const installRow = h("div", { class: "notice" },
+    "عشان تحطه على الموبايل: افتحه من المتصفح، وبعدين ",
+    h("b", null, "Share ← Add to Home Screen"), " على الآيفون، أو ", h("b", null, "⋮ ← Add to Home screen"), " على الأندرويد.");
+  (async () => {
+    try {
+      const desktop = window.claude?.use ? await claude.use("desktop") : null;
+      if (desktop?.install && (await desktop.install.state()) === "available") {
+        installRow.prepend(h("div", { class: "row", style: "margin-bottom:8px" }, h("button", { class: "primary", onclick: () => desktop.install.request().catch(console.error) }, "💻 ثبّته كأبلكيشن على الماك")));
+      }
+    } catch {}
+  })();
+
+  // ---------- router ----------
+  let lastRoute = "";
+  function render(soft) {
+    if (!DATA) return;
+    const r = location.hash.replace("#", "") || "home";
+    if (soft && r === lastRoute && r.startsWith("lesson-")) { refreshMarks(); setTab("home"); return; }
+    if (soft && r === "words" && reviewQ) { setTab("words"); return; }
+    if (soft && r === "words" && document.activeElement && document.activeElement.id === "wsearch") { setTab("words"); return; }
+    lastRoute = r;
+    if (r.startsWith("lesson-")) viewLesson(parseInt(r.slice(7), 10));
+    else if (r === "words") viewWords();
+    else viewHome();
+  }
+  window.addEventListener("hashchange", () => { closeSheet(); reviewQ = null; render(); window.scrollTo(0, 0); });
+
+  const b64d = (s) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
+  const b64e = (u) => btoa(String.fromCharCode(...new Uint8Array(u)));
+  let ENC = null;
+  const getEnc = async () => ENC || (ENC = await (await fetch("lessons.json")).json());
+  async function deriveKey(pw) {
+    const e = await getEnc();
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64d(e.salt), iterations: e.it, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+  }
+  async function decryptWith(key) {
+    const e = await getEnc();
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64d(e.iv) }, key, b64d(e.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  const start = (d) => {
+    DATA = d; let gi = 0;
+    d.forEach((lv) => lv.topics.forEach((t) => { LESSONS.push({ ...t, level: lv.name, gi: gi++ }); }));
+    render();
+  };
+
+  // ---------- passcode gate + offline ----------
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  function showGate() {
+    const v = $("#view"); v.textContent = "";
+    const inp = h("input", { id: "pin", type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", "aria-label": "الباسورد", dir: "ltr" });
+    const msg = h("div", { class: "muted small", "aria-live": "polite" });
+    const btn = h("button", { class: "primary", type: "submit" }, "دخول");
+    v.append(h("form", { class: "hero", onsubmit: async (e) => {
+      e.preventDefault();
+      const pw = inp.value.toLowerCase().replace(/[\s-]/g, "");
+      if (!pw) return;
+      btn.disabled = true; msg.textContent = "بيفتح…";
+      try {
+        const key = await deriveKey(pw);
+        const d = await decryptWith(key);
+        lsSet("ewh.k", b64e(await crypto.subtle.exportKey("raw", key)));
+        start(d);
+      } catch (err) {
+        msg.textContent = ENC ? "الباسورد غلط، جرّب تاني." : "مقدرتش أحمّل الدروس. اتأكد من النت واعمل Refresh.";
+        inp.value = ""; inp.focus();
+      } finally { btn.disabled = false; }
+    } }, h("h2", null, "اكتب الباسورد"), h("div", { class: "row" }, inp, btn), msg));
+    inp.focus();
+  }
+  (async () => {
+    const saved = lsGet("ewh.k", "");
+    if (saved) {
+      try {
+        const key = await crypto.subtle.importKey("raw", b64d(saved), { name: "AES-GCM" }, false, ["decrypt"]);
+        start(await decryptWith(key)); return;
+      } catch {}
+    }
+    showGate();
+  })();
+})();
+</script>
+
+</body></html>
